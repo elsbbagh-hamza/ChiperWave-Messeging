@@ -1,0 +1,6 @@
+{
+  "name": "CipherWave",
+  "description": "End-to-end encrypted messaging, voice notes, AI message composer, voice & video calling with live camera filters, in-call mini-games, phone + password vault lock, and full theme customization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

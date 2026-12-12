@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "UserVaultProfile": {
+      "title": "UserVaultProfile",
+      "description": "Private user profile with phone number, salted password hash, and E2EE key identity.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "phoneNumber": { "type": "string", "description": "Normalized user phone number." },
+        "phoneHash": { "type": "string", "description": "SHA-256 hex digest of normalized phone number." },
+        "passwordSalt": { "type": "string", "description": "Random Base64 salt for PBKDF2." },
+        "passwordHash": { "type": "string", "description": "PBKDF2-HMAC-SHA256 Base64 digest." },
+        "publicKeyFingerprint": { "type": "string", "description": "Short SHA-256 E2EE verification fingerprint." },
+        "publicKeyBase64": { "type": "string", "description": "Public key material in Base64." },
+        "statusText": { "type": "string", "description": "Optional user status line." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "phoneNumber",
+        "phoneHash",
+        "passwordSalt",
+        "passwordHash",
+        "publicKeyFingerprint",
+        "publicKeyBase64",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Lookup entry keyed by phoneHash without exposing raw phone numbers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "publicKeyBase64": { "type": "string", "description": "Public key Base64." },
+        "publicKeyFingerprint": { "type": "string", "description": "Key fingerprint." },
+        "maskedPhone": { "type": "string", "description": "Masked phone suffix for confirmation." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "publicKeyBase64",
+        "publicKeyFingerprint",
+        "maskedPhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactEntry": {
+      "title": "ContactEntry",
+      "description": "User's private encrypted contact list item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contactName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "peerUid": { "type": "string" },
+        "peerFingerprint": { "type": "string" },
+        "peerPublicKeyBase64": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "avatarHue": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "contactName",
+        "phoneNumber",
+        "peerUid",
+        "peerFingerprint",
+        "peerPublicKeyBase64",
+        "verified",
+        "avatarHue",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Encrypted chat thread between participants.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "title": { "type": "string" },
+        "peerPhone": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "VOICE_NOTE", "CALL_LOG", "AI_DRAFT"] },
+        "encryptionAlgo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "participantUids",
+        "title",
+        "lastMessagePreview",
+        "lastMessageType",
+        "encryptionAlgo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted text or voice note message.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "messageType": { "type": "string", "enum": ["TEXT", "VOICE_NOTE", "CALL_EVENT", "AI_GENERATED"] },
+        "cipherTextBase64": { "type": "string" },
+        "ivBase64": { "type": "string" },
+        "keyChecksum": { "type": "string" },
+        "audioBase64": { "type": "string" },
+        "audioDurationSec": { "type": "integer" },
+        "waveformBars": { "type": "array" },
+        "aiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderId",
+        "senderName",
+        "participantUids",
+        "messageType",
+        "cipherTextBase64",
+        "ivBase64",
+        "keyChecksum",
+        "aiGenerated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "Encrypted voice or video call state including live filter and mini-game sync.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["VOICE", "VIDEO"] },
+        "status": { "type": "string", "enum": ["RINGING", "ACTIVE", "ENDED"] },
+        "activeFilter": { "type": "string" },
+        "activeGame": { "type": "string" },
+        "gameStatePayload": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "callerId",
+        "callerName",
+        "participantUids",
+        "callType",
+        "status",
+        "activeFilter",
+        "activeGame",
+        "gameStatePayload",
+        "durationSec",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserVaultProfile" },
+      "description": "Private user vault profile containing phone number, password hash, and key material."
+    },
+    "/directory/{phoneHash}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Hash-keyed contact discovery directory."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactEntry" },
+      "description": "User's private encrypted contacts."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Encrypted conversation threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "End-to-end encrypted messages and voice notes."
+    },
+    "/conversations/{conversationId}/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "Voice/video call sessions with live filters and mini-game state."
+    }
+  }
+}
